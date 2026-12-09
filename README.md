@@ -56,7 +56,18 @@ The first build downloads Maven and the libraries, which takes a few minutes. La
 
 ## Run
 
-Either start it directly from the source code:
+First set **`JWT_SECRET`**, the key that signs login tokens. It must be at least 32 characters long. There is no
+default, so the app refuses to start without it. For example, to create a random secret for the current terminal:
+
+```bash
+export JWT_SECRET="$(openssl rand -base64 48)"
+```
+
+To keep the same secret for every new terminal, add an `export JWT_SECRET='...'` line to `~/.bashrc`. Tokens signed
+with an old secret stop working when the secret changes; log in again to get a new one. When starting the app from
+IntelliJ, set the variable in *Run → Edit Configurations → Environment variables*.
+
+Then either start the app directly from the source code:
 
 ```bash
 ./mvnw spring-boot:run
@@ -69,6 +80,17 @@ java -jar target/pharmacy-prices-0.0.1-SNAPSHOT.jar
 ```
 
 The API starts on **http://localhost:8080**. Stop it with `Ctrl+C`.
+
+If `JWT_SECRET` is missing or too short, the app stops right away with this message:
+
+```
+APPLICATION FAILED TO START
+...
+    Property: app.jwt.secret
+    Reason: is missing or too short. Set the JWT_SECRET environment variable to at least 32 characters
+```
+
+The tests set their own secret, so `./mvnw package` and `./mvnw test` work without `JWT_SECRET`.
 
 To check that it works, call any endpoint without a token. It should answer `401`:
 
@@ -91,7 +113,7 @@ Defaults are in `src/main/resources/application.properties`. Override them with 
 
 | Setting | Default | Change it with |
 |---|---|---|
-| JWT signing secret | a development-only value | `JWT_SECRET=<at least 32 characters>` (**set this anywhere but your own machine**) |
+| JWT signing secret | none, **required** | `JWT_SECRET=<at least 32 characters>` |
 | Port | `8080` | `SERVER_PORT=9090` or `--server.port=9090` |
 | Token lifetime | `1h` | `APP_JWT_EXPIRATION=30m` |
 | Database file | `pharmacy.db` in the current folder | `SPRING_DATASOURCE_URL='jdbc:sqlite:/path/to/file.db?foreign_keys=on'` |

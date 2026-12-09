@@ -34,12 +34,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class PharmacyPricesApplicationTests {
 
-    /** Every test run starts from an empty database file, filled by schema.sql and data.sql. */
+    /**
+     * Every test run starts from an empty database file, filled by schema.sql and data.sql.
+     * The tests use their own JWT secret, so they don't need JWT_SECRET to be set.
+     */
     @DynamicPropertySource
-    static void freshDatabase(DynamicPropertyRegistry registry) throws IOException {
+    static void testSettings(DynamicPropertyRegistry registry) throws IOException {
         Path db = Files.createTempFile("pharmacy-test-", ".db");
         db.toFile().deleteOnExit();
         registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + db + "?foreign_keys=on");
+        registry.add("app.jwt.secret", () -> "test-only-secret-0123456789abcdefghijklmnop");
     }
 
     @Autowired
