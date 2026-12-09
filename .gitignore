@@ -1,0 +1,7 @@
+target/
+pharmacy.db
+tools/out/
+.idea/
+*.iml
+.vscode/
+QUESTIONS.md
